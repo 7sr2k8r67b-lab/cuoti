@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>研途实验站 · 四科复盘日志</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F6F2',
+                        card: '#FFFFFF',
+                        ink: '#262624',
+                        muted: '#73716A',
+                        line: '#E6E3DC',
+                        sage: '#6E887B',
+                        sageDark: '#4F675B',
+                        sageLight: '#EBF1EE',
+                        slateBlue: '#5D768E',
+                        slateDark: '#43586C',
+                        slateLight: '#ECF1F5',
+                        terracotta: '#B9744E',
+                        terracottaLight: '#FAF0EA',
+                        plum: '#7C6588',
+                        plumLight: '#F3EEF5',
+                        crimson: '#A85757',
+                        crimsonLight: '#F8ECEC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'Songti SC', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        textarea { resize: none; overflow-y: hidden; line-height: 1.6; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel-enter { animation: fadeSlideIn 0.18s ease-out forwards; }
+        @keyframes toastPop {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -6px); }
+        }
+        .toast-active { animation: toastPop 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="bg-[#E5E2DA] text-ink font-sans antialiased selection:bg-sageLight selection:text-sageDark">
+
+    <!-- 居中移动视口容器（干净无虚假手机状态栏） -->
+    <div class="max-w-md mx-auto min-h-screen bg-paper flex flex-col relative shadow-xl border-x border-line/70">
+
+        <!-- 顶部导航栏 -->
+        <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-sageDark text-white font-serif font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">研</div>
+                <div class="min-w-0">
+                    <h1 class="text-[15px] font-bold tracking-tight text-ink leading-tight truncate">研途实验站 · 四科复盘日志</h1>
+                    <p class="text-[10.5px] text-muted leading-tight mt-0.5 truncate">控制变量 · 间隔盲测 · 迭代知识库</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openModal('settings-modal')" class="px-2.5 py-1.5 rounded-full bg-white border border-line text-ink text-[11.5px] font-semibold flex items-center gap-1 shadow-2xs active:scale-95 transition" title="配置极速本地或云端大模型">
+                    <span>⚙️ AI设置</span>
+                </button>
+                <button type="button" onclick="openModal('manual-modal')" class="px-2.5 py-1.5 rounded-full bg-ink text-white text-[11.5px] font-semibold flex items-center gap-1 shadow-2xs active:scale-95 transition">
+                    <span>📖 实验手册</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主体滚动区域 -->
+        <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-3.5">
+
+            <!-- ==================== TAB 1: 实验记录 ==================== -->
+            <section id="tab-record" class="space-y-3.5">
+
+                <!-- 学科选择胶囊 -->
+                <div class="grid grid-cols-4 gap-1.5 bg-card p-1.5 rounded-2xl border border-line">
+                    <button type="button" id="sub-btn-math" onclick="selectSubject('math')" class="py-2 px-1 rounded-xl text-center transition bg-slateLight text-slateDark font-bold">
+                        <div class="text-[12.5px]">📐 数学</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">1-3-7 天</div>
+                    </button>
+                    <button type="button" id="sub-btn-eng" onclick="selectSubject('eng')" class="py-2 px-1 rounded-xl text-center transition text-muted hover:bg-paper">
+                        <div class="text-[12.5px]">🔤 英语</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">1-2-4 天</div>
+                    </button>
+                    <button type="button" id="sub-btn-pol" onclick="selectSubject('pol')" class="py-2 px-1 rounded-xl text-center transition text-muted hover:bg-paper">
+                        <div class="text-[12.5px]">🚩 政治</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">2-5-10 天</div>
+                    </button>
+                    <button type="button" id="sub-btn-pro" onclick="selectSubject('pro')" class="py-2 px-1 rounded-xl text-center transition text-muted hover:bg-paper">
+                        <div class="text-[12.5px]">📈 431专业</div>
+                        <div id="sub-pro-cycle-hint" class="text-[10px] opacity-80 mt-0.5">1-3-7 天</div>
+                    </button>
+                </div>
+
+                <!-- 431 专业课子模式切换 -->
+                <div id="pro-mode-bar" class="hidden bg-plumLight/80 border border-plum/25 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="text-[12px] font-bold text-plum">431 题型结构：</span>
+                    <div class="flex bg-white rounded-xl p-0.5 border border-plum/20">
+                        <button type="button" id="pro-mode-calc" onclick="selectProMode('calc')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-plum text-white transition">计算模型 (1-3-7)</button>
+                        <button type="button" id="pro-mode-essay" onclick="selectProMode('essay')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-semibold text-muted transition">论述骨架 (2-5-10)</button>
+                    </div>
+                </div>
+
+                <!-- 单科今日配额栏（上限 10 条） -->
+                <div id="quota-banner" class="rounded-2xl px-3.5 py-2.5 bg-sageLight/80 border border-sage/25 flex items-center justify-between text-[12px]">
+                    <div class="flex items-center gap-1.5 text-sageDark font-medium">
+                        <span>🎯 高价值母题配额</span>
+                        <span id="ai-mode-pill" class="text-[10px] px-1.5 py-0.5 rounded bg-white/90 text-slateDark font-semibold border border-line">⚡ 0延迟本地引擎</span>
+                    </div>
+                    <span id="quota-badge" class="px-2.5 py-0.5 rounded-full bg-white text-sageDark font-bold text-[11.5px] shadow-2xs">当前科目今日已录 0 / 10 条</span>
+                </div>
+
+                <div id="quota-soft-warning" class="hidden rounded-2xl px-3.5 py-2.5 bg-amber-50 border border-amber-300/80 text-amber-900 text-[11.5px] leading-relaxed">
+                    ⚠️ <strong>当前科目今日已达 10 条软上限</strong>：其余粗心错误直接在原题册用红笔圈出即可，防疲劳抄题导致明日盲测积压。
+                </div>
+
+                <!-- 拍照上传原题区 -->
+                <div class="bg-card rounded-2xl p-3.5 border border-line space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[13px] font-bold text-ink flex items-center gap-1.5">
+                            <span>📷 拍原题 / 传错题图</span>
+                            <span class="text-[10.5px] font-normal text-muted">（盲测仅展示原图）</span>
+                        </span>
+                        <label for="photo-file-input" class="cursor-pointer px-3 py-1.5 rounded-xl bg-slateLight text-slateDark border border-slateBlue/25 text-[11.5px] font-semibold active:scale-95 transition">
+                            + 拍照 / 选图
+                        </label>
+                        <input id="photo-file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)">
+                    </div>
+
+                    <div id="photo-empty-hint" onclick="document.getElementById('photo-file-input').click()" class="cursor-pointer rounded-xl border border-dashed border-line bg-paper/70 py-3.5 px-3 text-center hover:bg-paper transition">
+                        <p class="text-[12px] text-muted">点击拍照或从相册上传错题照片（Canvas 自动压缩省空间）</p>
+                        <p class="text-[10.5px] text-muted/75 mt-0.5">先亲手在下方写出 3 行初稿，再点校对官秒级批改</p>
+                    </div>
+
+                    <div id="photo-preview-box" class="hidden relative rounded-xl overflow-hidden border border-line bg-paper">
+                        <img id="photo-preview-img" src="" alt="错题原图预览" onclick="openImageZoom(this.src)" class="w-full max-h-52 object-contain bg-white cursor-zoom-in">
+                        <div class="flex items-center justify-between px-3 py-1.5 bg-white/95 border-t border-line text-[11px]">
+                            <span class="text-sageDark font-medium">✓ 已压缩存档（点击图片放大）</span>
+                            <button type="button" onclick="removeUploadedPhoto()" class="text-crimson font-semibold px-2 py-0.5 rounded-md hover:bg-crimsonLight">移除图片</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 结构化三栏复盘输入卡 -->
+                <div class="bg-card rounded-2xl p-4 border border-line space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-line/70 pb-2">
+                        <span class="text-[12px] font-semibold text-muted">自己写初稿 → AI 阅卷官秒级挑刺</span>
+                        <button type="button" onclick="fillSubjectExample()" class="px-2.5 py-1 rounded-lg bg-paper border border-line text-[11.5px] font-semibold text-ink active:scale-95 transition">
+                            ✨ 填入范例
+                        </button>
+                    </div>
+
+                    <div id="subject-fields-container" class="space-y-3"></div>
+
+                    <!-- 苏格拉底式批改报告区 -->
+                    <div id="ai-proofread-box" class="hidden rounded-2xl bg-slateLight/85 border border-slateBlue/30 p-3.5 space-y-2.5 panel-enter">
+                        <div class="flex items-center justify-between">
+                            <span id="proofread-header-label" class="text-[12.5px] font-bold text-slateDark flex items-center gap-1.5">
+                                <span>🎓 AI 阅卷官 · 苏格拉底批改报告</span>
+                            </span>
+                            <button type="button" onclick="hideEl('ai-proofread-box')" class="text-[11px] text-muted hover:text-ink">收起</button>
+                        </div>
+                        <div id="ai-proofread-content" class="text-[12.5px] text-ink leading-relaxed space-y-2"></div>
+                    </div>
+
+                    <!-- 双动作按钮：秒级 AI 校对 + 保存入库 -->
+                    <div class="pt-1 flex items-center gap-2.5">
+                        <button type="button" id="btn-ai-proofread" onclick="runAIProofread()" class="shrink-0 px-3.5 py-3 rounded-xl bg-slateLight text-slateDark border border-slateBlue/30 font-bold text-[12.5px] active:scale-95 transition">
+                            🔍 AI 校对我的总结
+                        </button>
+                        <button type="button" onclick="saveExperimentRecord()" class="flex-1 py-3 rounded-xl bg-sageDark text-white font-bold text-[13.5px] shadow-2xs active:scale-[0.99] transition">
+                            💾 保存并加入防遗忘队列
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 今日已录实验档案列表 -->
+                <div class="pt-1 space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-[13.5px] font-bold text-ink">📂 今日已录实验档案（当前科目）</h2>
+                        <span id="today-sub-count" class="text-[11.5px] text-muted">0 条</span>
+                    </div>
+                    <div id="today-subject-records" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: 防遗忘盲测 ==================== -->
+            <section id="tab-queue" class="hidden space-y-3.5">
+
+                <!-- 盲测台引导卡 -->
+                <div class="bg-ink text-white rounded-2xl p-4 space-y-1.5 shadow-2xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-white/70">主动提取训练 · 拒绝伪掌握</span>
+                        <span id="queue-due-pill" class="px-2.5 py-0.5 rounded-full bg-terracotta text-white text-[11px] font-bold">今日待盲测 0 题</span>
+                    </div>
+                    <h2 class="text-[15.5px] font-bold">看原题图与题眼，白纸盲推第一步</h2>
+                    <p class="text-[11.5px] text-white/80 leading-relaxed">
+                        先在草稿纸上独立写出破题动作与排雷点，再点击揭晓核对。一顺到底点<strong class="text-emerald-300">「一顺到底 (升级)」</strong>，卡壳超 30 秒点<strong class="text-amber-300">「卡壳了 (重置周期)」</strong>。
+                    </p>
+                </div>
+
+                <!-- 范围切换 + 科目筛选 + 一键清空示例 -->
+                <div class="bg-card rounded-2xl p-3 border border-line space-y-2.5">
+                    <div class="grid grid-cols-2 gap-1.5 bg-paper p-1 rounded-xl">
+                        <button type="button" id="qscope-due" onclick="setQueueScope('due')" class="py-1.5 rounded-lg bg-white text-ink font-bold text-[12px] shadow-2xs transition">🔥 今日到期</button>
+                        <button type="button" id="qscope-all" onclick="setQueueScope('all')" class="py-1.5 rounded-lg text-muted font-semibold text-[12px] transition">⏳ 全部进行中</button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            <button type="button" id="qsub-all" onclick="setQueueSubject('all')" class="shrink-0 px-2.5 py-1 rounded-full bg-ink text-white text-[11.5px] font-semibold">全部</button>
+                            <button type="button" id="qsub-math" onclick="setQueueSubject('math')" class="shrink-0 px-2.5 py-1 rounded-full bg-paper text-muted text-[11.5px] font-semibold">📐 数学</button>
+                            <button type="button" id="qsub-eng" onclick="setQueueSubject('eng')" class="shrink-0 px-2.5 py-1 rounded-full bg-paper text-muted text-[11.5px] font-semibold">🔤 英语</button>
+                            <button type="button" id="qsub-pol" onclick="setQueueSubject('pol')" class="shrink-0 px-2.5 py-1 rounded-full bg-paper text-muted text-[11.5px] font-semibold">🚩 政治</button>
+                            <button type="button" id="qsub-pro" onclick="setQueueSubject('pro')" class="shrink-0 px-2.5 py-1 rounded-full bg-paper text-muted text-[11.5px] font-semibold">📈 431</button>
+                        </div>
+                        <button type="button" id="btn-queue-clear-seeds" onclick="promptClearSampleRecords()" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-crimsonLight text-crimson border border-crimson/20 text-[11px] font-bold active:scale-95 transition">
+                            🧹 清空示例
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 盲测卡片列表 -->
+                <div id="blind-queue-container" class="space-y-3"></div>
+            </section>
+
+            <!-- ==================== TAB 3: 诊断与总结 ==================== -->
+            <section id="tab-diag" class="hidden space-y-3.5">
+
+                <!-- 顶部三项核心实验指标 -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-card rounded-2xl p-3 border border-line text-center">
+                        <div id="metric-total" class="text-[20px] font-bold text-ink">0</div>
+                        <div class="text-[11px] text-muted mt-0.5">四科总实验数</div>
+                    </div>
+                    <div class="bg-card rounded-2xl p-3 border border-line text-center">
+                        <div id="metric-absorb" class="text-[20px] font-bold text-sageDark">0%</div>
+                        <div class="text-[11px] text-muted mt-0.5">一次过关吸收率</div>
+                    </div>
+                    <div class="bg-card rounded-2xl p-3 border border-line text-center">
+                        <div id="metric-graduated" class="text-[20px] font-bold text-terracotta">0</div>
+                        <div class="text-[11px] text-muted mt-0.5">已毕业母题数</div>
+                    </div>
+                </div>
+
+                <!-- 四科掌握进度条 -->
+                <div class="bg-card rounded-2xl p-4 border border-line space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[13.5px] font-bold text-ink">📊 四科实验吸收与毕业率</h3>
+                        <button type="button" id="btn-clear-seeds" onclick="promptClearSampleRecords()" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-crimsonLight text-crimson font-semibold active:scale-95 transition">
+                            🧹 清空示例
+                        </button>
+                    </div>
+                    <div id="subject-bars-container" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 周总结 & 月总结：顽固盲点排雷单 -->
+                <div class="bg-card rounded-2xl p-4 border border-line space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="text-[14px] font-bold text-ink">🚨 周 / 月顽固盲点排雷单</h3>
+                            <p class="text-[11px] text-muted mt-0.5">自动汇总卡壳重置 ≥ 1 次或近期高频漏洞</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="promptResetDiagStrategy()" class="px-2 py-1.5 rounded-xl bg-crimsonLight text-crimson text-[11px] font-semibold active:scale-95 transition">🗑️ 清空</button>
+                            <button type="button" id="btn-ai-strategy" onclick="generatePeriodStrategy()" class="px-2.5 py-1.5 rounded-xl bg-slateLight text-slateDark border border-slateBlue/25 text-[11px] font-bold active:scale-95 transition">
+                                ✨ 生成本周时间倾斜建议
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 周总结 vs 月总结切换 -->
+                    <div class="grid grid-cols-2 gap-1.5 bg-paper p-1 rounded-xl">
+                        <button type="button" id="period-btn-week" onclick="setDiagPeriod('week')" class="py-1.5 rounded-lg bg-white text-ink font-bold text-[12px] shadow-2xs transition">周总结 · 本周顽固项</button>
+                        <button type="button" id="period-btn-month" onclick="setDiagPeriod('month')" class="py-1.5 rounded-lg text-muted font-semibold text-[12px] transition">月总结 · 本月排雷单</button>
+                    </div>
+
+                    <!-- 下阶段时间分配建议卡片 -->
+                    <div id="period-strategy-box" class="hidden rounded-xl bg-sageLight/70 border border-sage/25 p-3 space-y-1.5 panel-enter">
+                        <div class="text-[11.5px] font-bold text-sageDark">🧭 下周时间倾斜与排雷行动铁律：</div>
+                        <div id="period-strategy-text" class="text-[12px] text-ink whitespace-pre-line leading-relaxed"></div>
+                    </div>
+
+                    <!-- 顽固盲点卡片列表 -->
+                    <div id="stubborn-list-container" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 一键导出 Markdown 口袋本 -->
+                <div class="pt-1 pb-2">
+                    <button type="button" onclick="openExportModal()" class="w-full py-3.5 rounded-2xl bg-ink text-white font-bold text-[13.5px] shadow-2xs active:scale-[0.99] transition flex items-center justify-center gap-2">
+                        <span>📥 导出 Markdown 口袋本</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部三栏导航 -->
+        <nav class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-line px-3 py-2 flex items-center justify-around">
+            <button type="button" id="nav-record" onclick="switchMainTab('record')" class="flex flex-col items-center gap-0.5 w-24 text-sageDark font-bold">
+                <span class="px-3 py-1 rounded-xl bg-sageLight text-[14px]">🧪</span>
+                <span class="text-[11px]">实验记录</span>
+            </button>
+
+            <button type="button" id="nav-queue" onclick="switchMainTab('queue')" class="relative flex flex-col items-center gap-0.5 w-24 text-muted font-medium">
+                <span id="nav-due-badge" class="hidden absolute top-0 right-5 px-1.5 py-0.2 rounded-full bg-terracotta text-white text-[10px] font-bold">0</span>
+                <span class="px-3 py-1 rounded-xl text-[14px]">🎯</span>
+                <span class="text-[11px]">防遗忘盲测</span>
+            </button>
+
+            <button type="button" id="nav-diag" onclick="switchMainTab('diag')" class="flex flex-col items-center gap-0.5 w-24 text-muted font-medium">
+                <span class="px-3 py-1 rounded-xl text-[14px]">📊</span>
+                <span class="text-[11px]">诊断与总结</span>
+            </button>
+        </nav>
+
+        <!-- ==================== ⚙️ AI 引擎设置弹窗 ==================== -->
+        <div id="settings-modal" class="hidden fixed inset-0 bg-ink/50 backdrop-blur-[2px] z-50 flex items-end justify-center" onclick="if(event.target===this) closeModal('settings-modal')">
+            <div class="w-full max-w-md max-h-[85vh] bg-paper rounded-t-3xl flex flex-col overflow-hidden shadow-2xl border-t border-line panel-enter">
+                <div class="bg-white px-5 py-4 border-b border-line flex items-center justify-between">
+                    <div>
+                        <h3 class="text-[15.5px] font-bold text-ink">⚙️ AI 校对引擎设置</h3>
+                        <p class="text-[11px] text-muted mt-0.5">默认 0 延迟极速本地校对，也可选填 DeepSeek / 通义千问 Key</p>
+                    </div>
+                    <button type="button" onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-paper text-muted font-bold">✕</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5 text-[12.5px]">
+                    <div class="bg-white rounded-2xl p-3.5 border border-line space-y-2.5">
+                        <div class="font-bold text-ink">1. 选择运行模式</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="mode-btn-local" onclick="selectEngineMode('local')" class="p-2.5 rounded-xl border text-left transition bg-sageLight border-sageDark text-sageDark font-bold">
+                                <div class="text-[12.5px]">⚡ 极速本地校对</div>
+                                <div class="text-[10.5px] opacity-80 font-normal mt-0.5">&lt;50ms 秒出结果，无网络依赖</div>
+                            </button>
+                            <button type="button" id="mode-btn-cloud" onclick="selectEngineMode('cloud')" class="p-2.5 rounded-xl border text-left transition bg-paper border-line text-muted">
+                                <div class="text-[12.5px]">🌐 云端大模型直连</div>
+                                <div class="text-[10.5px] opacity-80 font-normal mt-0.5">6秒超时自动秒降级，永不卡死</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="cloud-config-panel" class="bg-white rounded-2xl p-3.5 border border-line space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-ink">2. OpenAI 兼容接口配置（可选）</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="applyPresetApi('deepseek')" class="px-2 py-0.5 rounded bg-slateLight text-slateDark text-[10.5px] font-semibold">填 DeepSeek</button>
+                                <button type="button" onclick="applyPresetApi('qwen')" class="px-2 py-0.5 rounded bg-plumLight text-plum text-[10.5px] font-semibold">填通义千问</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-muted">接口地址 (Endpoint URL)</label>
+                            <input id="cfg-api-url" type="text" placeholder="https://api.deepseek.com/chat/completions" class="w-full rounded-xl bg-paper border border-line px-3 py-2 text-[12px] text-ink focus:outline-none focus:border-sage">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-muted">模型名称 (Model)</label>
+                            <input id="cfg-api-model" type="text" placeholder="deepseek-chat" class="w-full rounded-xl bg-paper border border-line px-3 py-2 text-[12px] text-ink focus:outline-none focus:border-sage">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-muted">API Key（仅保存在你当前浏览器本地）</label>
+                            <input id="cfg-api-key" type="password" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" class="w-full rounded-xl bg-paper border border-line px-3 py-2 text-[12px] text-ink focus:outline-none focus:border-sage">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveAISettings()" class="w-full py-3 rounded-xl bg-sageDark text-white font-bold text-[13.5px] active:scale-[0.99] transition">
+                        保存设置并生效
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 📖 实验手册 (SOP 铁律) 弹窗 ==================== -->
+        <div id="manual-modal" class="hidden fixed inset-0 bg-ink/50 backdrop-blur-[2px] z-50 flex items-end justify-center" onclick="if(event.target===this) closeModal('manual-modal')">
+            <div class="w-full max-w-md max-h-[86vh] bg-paper rounded-t-3xl flex flex-col overflow-hidden shadow-2xl border-t border-line panel-enter">
+                <div class="bg-white px-5 py-4 border-b border-line flex items-center justify-between">
+                    <div>
+                        <h3 class="text-[16px] font-bold text-ink">📖 实验手册 · SOP 铁律</h3>
+                        <p class="text-[11px] text-muted mt-0.5">守住“主动提取”红线，绝不沦为抄题本</p>
+                    </div>
+                    <button type="button" onclick="closeModal('manual-modal')" class="w-8 h-8 rounded-full bg-paper text-muted hover:text-ink flex items-center justify-center font-bold">✕</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3 text-[12.5px] leading-relaxed">
+                    <div class="bg-white rounded-2xl p-4 border border-line space-y-2">
+                        <h4 class="text-[14px] font-bold text-ink">一、录题准入铁律（单科每日上限 10 条）</h4>
+                        <div class="rounded-xl bg-crimsonLight/80 border-l-4 border-crimson p-2.5 text-crimson">
+                            <strong>❌ 严禁录入的 3 类表面错误：</strong><br>
+                            粗心算错小数点、单纯没背过某个生词、看一眼解析就能恍然大悟的题（直接在原题册红笔圈出即可）。
+                        </div>
+                        <div class="rounded-xl bg-sageLight/80 border-l-4 border-sageDark p-2.5 text-sageDark space-y-1">
+                            <strong>✅ 只录这 3 类高价值题（每科 ≤ 10 条/天）：</strong>
+                            <p>1. <strong>思维断层题</strong>：盯着题干 5 分钟不知道第一步往哪走，看解析发现公式/概念其实都学过。</p>
+                            <p>2. <strong>反复踩坑题</strong>：同一种套路或陷阱（如公司理财营运资本回收漏算、英语偷换因果）错过两次以上。</p>
+                            <p>3. <strong>高频母题</strong>：真题反复考的核心模型（如洛必达前泰勒展开、MM定理含税计算），记一条通吃十题。</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-line space-y-2">
+                        <h4 class="text-[14px] font-bold text-ink">二、四步苏格拉底防偷懒流程</h4>
+                        <p class="text-muted">被动看答案 = 零记忆留存。必须严格按以下顺序：</p>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div class="rounded-xl bg-paper p-2.5 border border-line">
+                                <div class="font-bold text-ink">① 拍照存原题</div>
+                                <div class="text-[11px] text-muted mt-0.5">省去抄题苦力，留作盲测题面</div>
+                            </div>
+                            <div class="rounded-xl bg-paper p-2.5 border border-line">
+                                <div class="font-bold text-ink">② 亲手写初稿</div>
+                                <div class="text-[11px] text-muted mt-0.5">逼大脑提取题眼与破题第一步</div>
+                            </div>
+                            <div class="rounded-xl bg-paper p-2.5 border border-line">
+                                <div class="font-bold text-slateDark">③ 秒级 AI 校对</div>
+                                <div class="text-[11px] text-muted mt-0.5">揪出公式漏洞与“下次注意”空话</div>
+                            </div>
+                            <div class="rounded-xl bg-paper p-2.5 border border-line">
+                                <div class="font-bold text-sageDark">④ 间隔白纸盲测</div>
+                                <div class="text-[11px] text-muted mt-0.5">一顺到底升级，卡壳重置回第1天</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-line space-y-2">
+                        <h4 class="text-[14px] font-bold text-ink">三、四科提取公式与间隔周期</h4>
+                        <div class="rounded-xl bg-slateLight/60 p-2.5">
+                            <strong class="text-slateDark">📐 数学 & 📈 431专业课（计算）｜1-3-7 天周期</strong><br>
+                            提取：<code>【题眼特征 → 破题第一动作 → 易错断点】</code>
+                        </div>
+                        <div class="rounded-xl bg-sageLight/60 p-2.5">
+                            <strong class="text-sageDark">🔤 英语｜1-2-4 天周期</strong><br>
+                            提取：<code>【定位句/熟词僻义 → 命题陷阱逻辑 → 排除依据】</code>
+                        </div>
+                        <div class="rounded-xl bg-plumLight/60 p-2.5">
+                            <strong class="text-plum">🚩 政治 & 📈 431专业课（论述）｜2-5-10 天周期</strong><br>
+                            提取：<code>【核心设问 → 一级骨架与术语锚点 → 易混辨析】</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 📥 导出考前口袋本弹窗 ==================== -->
+        <div id="export-modal" class="hidden fixed inset-0 bg-ink/50 backdrop-blur-[2px] z-50 flex items-end justify-center" onclick="if(event.target===this) closeModal('export-modal')">
+            <div class="w-full max-w-md max-h-[82vh] bg-paper rounded-t-3xl flex flex-col overflow-hidden shadow-2xl border-t border-line panel-enter">
+                <div class="bg-white px-5 py-4 border-b border-line flex items-center justify-between">
+                    <div>
+                        <h3 class="text-[15.5px] font-bold text-ink">📥 考前口袋本 (Markdown)</h3>
+                        <p class="text-[11px] text-muted mt-0.5">顽固盲点已自动置顶，可直接复制或下载</p>
+                    </div>
+                    <button type="button" onclick="closeModal('export-modal')" class="w-8 h-8 rounded-full bg-paper text-muted font-bold">✕</button>
+                </div>
+                <div class="p-4 flex-1 flex flex-col gap-2.5 overflow-y-auto">
+                    <textarea id="export-textarea" readonly rows="11" class="w-full rounded-xl bg-white border border-line p-3 text-[11.5px] font-mono text-ink"></textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="copyExportMarkdown()" class="py-3 rounded-xl bg-sageDark text-white font-bold text-[13px] active:scale-[0.99] transition">📋 一键复制文本</button>
+                        <button type="button" onclick="downloadExportMarkdown()" class="py-3 rounded-xl bg-ink text-white font-bold text-[13px] active:scale-[0.99] transition">⬇️ 下载 .md 文件</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 图片放大查看弹窗 ==================== -->
+        <div id="zoom-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex flex-col items-center justify-center p-4" onclick="closeModal('zoom-modal')">
+            <img id="zoom-modal-img" src="" alt="放大错题图" class="max-w-full max-h-[82vh] rounded-xl object-contain bg-white">
+            <p class="text-white/80 text-[12px] mt-3">点击屏幕任意位置关闭大图</p>
+        </div>
+
+        <!-- ==================== 自定义确认弹窗 ==================== -->
+        <div id="confirm-modal" class="hidden fixed inset-0 bg-ink/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+            <div class="w-full max-w-[320px] bg-white rounded-2xl p-5 shadow-xl border border-line space-y-3 panel-enter">
+                <h4 id="confirm-title" class="text-[15px] font-bold text-ink">确认操作？</h4>
+                <p id="confirm-desc" class="text-[12.5px] text-muted leading-relaxed"></p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('confirm-modal')" class="px-3.5 py-2 rounded-xl bg-paper text-muted text-[12px] font-semibold">取消</button>
+                    <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-crimson text-white text-[12px] font-bold">确认</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 轻提示 Toast -->
+        <div id="toast-box" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 w-max max-w-[330px]"></div>
+    </div>
+
+    <script>
+        // ==================== 1. 存储常量与时间工具 ====================
+        var STORAGE_RECORDS = 'yantu_exp_records_v3';
+        var STORAGE_STRATEGY = 'yantu_exp_strategy_v3';
+        var STORAGE_SAMPLES_CLEARED = 'yantu_samples_cleared_v1';
+        var STORAGE_AI_CFG = 'yantu_ai_settings_v1';
+
+        function getTodayDateStr() {
+            var d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function shiftDateStr(baseStr, offsetDays) {
+            var p = baseStr.split('-');
+            var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+            dt.setDate(dt.getDate() + offsetDays);
+            return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        }
+
+        var TODAY_STR = getTodayDateStr();
+        var currentSubject = 'math';
+        var currentProMode = 'calc';
+        var uploadedPhotoBase64 = '';
+        var queueScope = 'due';
+        var queueSubject = 'all';
+        var diagPeriod = 'week';
+
+        // AI 引擎配置（默认极速本地引擎，0 延迟）
+        var aiSettings = {
+            mode: 'local', // 'local' | 'cloud'
+            apiUrl: 'https://api.deepseek.com/chat/completions',
+            model: 'deepseek-chat',
+            apiKey: ''
+        };
+        try {
+            var rawCfg = localStorage.getItem(STORAGE_AI_CFG);
+            if (rawCfg) {
+                var parsedCfg = JSON.parse(rawCfg);
+                aiSettings.mode = parsedCfg.mode || 'local';
+                aiSettings.apiUrl = parsedCfg.apiUrl || aiSettings.apiUrl;
+                aiSettings.model = parsedCfg.model || aiSettings.model;
+                aiSettings.apiKey = parsedCfg.apiKey || '';
+            }
+        } catch (e) {}
+
+        var SUBJECT_CONFIG = {
+            math: {
+                name: '📐 数学',
+                badgeClass: 'bg-slateLight text-slateDark',
+                barColor: 'bg-slateBlue',
+                intervals: [1, 3, 7],
+                stageLabels: ['第 1 轮 · 隔日盲测', '第 2 轮 · 3日盲测', '第 3 轮 · 7日盲测'],
+                fields: [
+                    { id: 'f1', label: '1. 题眼特征（题干出现什么结构？）', tag: '盲测题面', placeholder: '例：出现 f\'\'(x) 且含区间端点函数值 f(a), f(b)，或变限积分含参数 x...' },
+                    { id: 'f2', label: '2. 破题第一动作（If → Then 条件反射）', tag: '核心动作', placeholder: '例：不在中点展开，直接在 a, b 两点分别写一阶泰勒公式再相减消去一阶导...' },
+                    { id: 'f3', label: '3. 易错断点（我卡在哪一步？）', tag: '排雷点', placeholder: '例：习惯性在 x0=(a+b)/2 展开导致一阶导数项消不掉。' }
+                ],
+                example: {
+                    f1: '证明题出现二阶导 f\'\'(x) 且已知区间端点 f(a)=f(b)=0',
+                    f2: '在端点 x=a 和 x=b 处分别进行一阶带拉格朗日余项的泰勒展开，代入中点 c=(a+b)/2 相减消掉 f\'(c)。',
+                    f3: '容易盲目在中点 c 处直接泰勒展开，导致 f\'(c) 无法利用端点条件消去。'
+                }
+            },
+            eng: {
+                name: '🔤 英语',
+                badgeClass: 'bg-sageLight text-sageDark',
+                barColor: 'bg-sage',
+                intervals: [1, 2, 4],
+                stageLabels: ['第 1 轮 · 隔日盲测', '第 2 轮 · 2日盲测', '第 3 轮 · 4日盲测'],
+                fields: [
+                    { id: 'f1', label: '1. 定位句特征 / 熟词僻义触发词', tag: '盲测题面', placeholder: '例：阅读推理题 · 转折词 yet 后引导作者真实态度；熟词僻义 harbor...' },
+                    { id: 'f2', label: '2. 命题陷阱逻辑（干扰项怎么挖坑的？）', tag: '陷阱规律', placeholder: '例：干扰项把原文的“并列举例”偷换成了“强因果关系”。' },
+                    { id: 'f3', label: '3. 正确选项排除依据与句子主干', tag: '排雷点', placeholder: '例：剥离双破折号插入语，主干为 A fuels B，对应同义替换 drive。' }
+                ],
+                example: {
+                    f1: '英语二阅读推理题：定位句含转折词 yet + 熟词僻义 court',
+                    f2: '干扰项偷换因果：把原文“两个同时发生的现象”脑补成“前者导致后者”。',
+                    f3: 'court 在此作动词意为“招致（批评/风险）”；紧扣转折词后的主句动词即可锁定同义替换。'
+                }
+            },
+            pol: {
+                name: '🚩 政治',
+                badgeClass: 'bg-crimsonLight text-crimson',
+                barColor: 'bg-crimson',
+                intervals: [2, 5, 10],
+                stageLabels: ['第 1 轮 · 2日盲测', '第 2 轮 · 5日盲测', '第 3 轮 · 10日盲测'],
+                fields: [
+                    { id: 'f1', label: '1. 核心设问与材料关键词锚点', tag: '盲测题面', placeholder: '例：材料出现“抗战时期土地政策调整”或“矛盾普遍性与特殊性”...' },
+                    { id: 'f2', label: '2. 一级骨架与标准术语锚点', tag: '得分骨架', placeholder: '例：地主减租减息、农民交租交息（服务于抗日民族统一战线最高利益）。' },
+                    { id: 'f3', label: '3. 易混辨析（张冠李戴干扰项）', tag: '排雷点', placeholder: '例：土地革命时期才是“没收地主土地”，抗战时期绝不能选“没收”。' }
+                ],
+                example: {
+                    f1: '史纲多选题：抗日战争时期中国共产党在根据地实行的土地政策',
+                    f2: '核心术语：【减租减息】【交租交息】【调动地主与农民双方抗日积极性】。',
+                    f3: '易混干扰项：“没收地主土地分配给农民”属于土地革命战争（十年内战）时期政策。'
+                }
+            },
+            pro: {
+                name: '📈 431专业课',
+                badgeClass: 'bg-plumLight text-plum',
+                barColor: 'bg-plum',
+                intervals: [1, 3, 7],
+                stageLabels: ['第 1 轮 · 隔日盲测', '第 2 轮 · 3日盲测', '第 3 轮 · 7日盲测'],
+                calcFields: [
+                    { id: 'f1', label: '1. 计算题眼特征（公司理财/货银/国金模型）', tag: '盲测题面', placeholder: '例：有税条件下的 MM 定理 + 财务困境成本现值计算...' },
+                    { id: 'f2', label: '2. 破题动作链（三步走标准公式）', tag: '核心动作', placeholder: '例：①算无杠杆企业价值 Vu → ②加利息税盾 Tc×B → ③减困境成本现值。' },
+                    { id: 'f3', label: '3. 易错断点（口径/税盾/营运资本漏项）', tag: '排雷点', placeholder: '例：终结期忘记把前期垫支的营运资本(NWC)全额收回，折旧税盾漏乘 Tc。' }
+                ],
+                essayFields: [
+                    { id: 'f1', label: '1. 核心设问（简答/论述题触发器）', tag: '盲测题面', placeholder: '例：蒙代尔-弗莱明模型下，浮动汇率+资本完全流动时扩张性财政政策为何失效？' },
+                    { id: 'f2', label: '2. 一级骨架与 3 个专业术语锚点', tag: '得分骨架', placeholder: '例：术语锚点：【100%挤出效应】【资本流入推动本币升值】【净出口下降】。' },
+                    { id: 'f3', label: '3. 易混辨析与推导漏句', tag: '排雷点', placeholder: '例：固定汇率下扩张性财政政策反而有效（央行被迫投放本币维持汇率）。' }
+                ],
+                calcExample: {
+                    f1: '公司理财：有税 MM 定理与企业加权平均资本成本 (WACC) 换算',
+                    f2: '先用无杠杆权益成本 R0 算 Vu = EBIT(1-Tc)/R0，再求 VL = Vu + Tc×B，最后反推有杠杆权益成本 Rs = R0 + (B/S)(R0-Rb)(1-Tc)。',
+                    f3: '算 Rs 的风险溢价项时，最容易漏乘 (1 - Tc) 税盾调整因子！'
+                },
+                essayExample: {
+                    f1: '论述货币政策传导机制中的“资产负债表渠道”（金融加速器效应）',
+                    f2: '一级骨架：紧缩货币 → 资产价格下跌/企业净值缩水 → 抵押品价值下降 → 【逆向选择】与【道德风险】加剧 → 银行惜贷 → 投资与总产出下滑。',
+                    f3: '容易和“银行借贷渠道”写混：资产负债表渠道强调借款人自身净值与信息不对称，而非银行准备金。'
+                }
+            }
+        };
+
+        var SEED_RECORDS = [
+            {
+                id: 'seed-math-1',
+                isSeed: true,
+                date: shiftDateStr(TODAY_STR, -1),
+                subject: 'math',
+                subMode: '',
+                photo: '',
+                f1: '证明题出现二阶导 f\'\'(x) 且已知区间端点 f(a)=f(b)=0',
+                f2: '不在中点展开，直接在端点 a 和 b 处分别写一阶带拉格朗日余项的泰勒公式，代入中点 c=(a+b)/2 相减消掉 f\'(c)。',
+                f3: '习惯性在 c=(a+b)/2 处直接泰勒展开，导致无法利用端点函数值消去一阶导数项。',
+                intervals: [1, 3, 7],
+                stage: 1,
+                nextReviewDate: TODAY_STR,
+                stuckCount: 1
+            },
+            {
+                id: 'seed-eng-1',
+                isSeed: true,
+                date: shiftDateStr(TODAY_STR, -1),
+                subject: 'eng',
+                subMode: '',
+                photo: '',
+                f1: '英语二阅读推理题：原文出现转折词 yet + 熟词僻义 harbor',
+                f2: '干扰项偷换因果：把原文“两个并列现象”脑补成“前者导致后者”；锁定转折词 yet 后的主句态度。',
+                f3: 'harbor 作动词僻义为“心怀（疑虑/想法）”，不要按名词“港口”硬翻。',
+                intervals: [1, 2, 4],
+                stage: 1,
+                nextReviewDate: TODAY_STR,
+                stuckCount: 0
+            },
+            {
+                id: 'seed-pro-1',
+                isSeed: true,
+                date: shiftDateStr(TODAY_STR, -2),
+                subject: 'pro',
+                subMode: 'calc',
+                photo: '',
+                f1: '公司理财：项目增量自由现金流 (FCF) 与终结期净现值计算',
+                f2: '三期拆解：①初始期（设备投资+垫支NWC）；②营业期（税后净利+折旧）；③终结期（残值变现税盾 + 收回全部NWC）。',
+                f3: '终结期忘记把前期垫支的营运资本(NWC)作为现金流入加回来！',
+                intervals: [1, 3, 7],
+                stage: 2,
+                nextReviewDate: TODAY_STR,
+                stuckCount: 2
+            }
+        ];
+
+        function loadRecords() {
+            var cleared = false;
+            try { cleared = localStorage.getItem(STORAGE_SAMPLES_CLEARED) === 'true'; } catch (e) {}
+            try {
+                var raw = localStorage.getItem(STORAGE_RECORDS);
+                if (raw === null) {
+                    var initData = cleared ? [] : JSON.parse(JSON.stringify(SEED_RECORDS));
+                    localStorage.setItem(STORAGE_RECORDS, JSON.stringify(initData));
+                    return initData;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return cleared ? [] : JSON.parse(JSON.stringify(SEED_RECORDS));
+            }
+        }
+
+        var records = loadRecords();
+        var savedStrategies = {};
+        try {
+            savedStrategies = JSON.parse(localStorage.getItem(STORAGE_STRATEGY) || '{}');
+        } catch (e) { savedStrategies = {}; }
+
+        function saveRecords() {
+            try {
+                localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+            } catch (e) {
+                showToast('存储空间已满，请先导出备份或清理部分旧图片');
+            }
+        }
+
+        // ==================== 2. 初始化与设置面板 ====================
+        function initApp() {
+            syncSettingsUI();
+            renderSubjectFields();
+            refreshAll();
+        }
+
+        function syncSettingsUI() {
+            var modeLocalBtn = document.getElementById('mode-btn-local');
+            var modeCloudBtn = document.getElementById('mode-btn-cloud');
+            var pill = document.getElementById('ai-mode-pill');
+
+            if (aiSettings.mode === 'cloud' && aiSettings.apiKey) {
+                modeCloudBtn.className = 'p-2.5 rounded-xl border text-left transition bg-slateLight border-slateDark text-slateDark font-bold';
+                modeLocalBtn.className = 'p-2.5 rounded-xl border text-left transition bg-paper border-line text-muted';
+                if (pill) pill.textContent = '🌐 云端直连 + 6s秒降级';
+            } else {
+                modeLocalBtn.className = 'p-2.5 rounded-xl border text-left transition bg-sageLight border-sageDark text-sageDark font-bold';
+                modeCloudBtn.className = 'p-2.5 rounded-xl border text-left transition bg-paper border-line text-muted';
+                if (pill) pill.textContent = '⚡ 0延迟本地引擎';
+            }
+
+            document.getElementById('cfg-api-url').value = aiSettings.apiUrl || '';
+            document.getElementById('cfg-api-model').value = aiSettings.model || '';
+            document.getElementById('cfg-api-key').value = aiSettings.apiKey || '';
+        }
+
+        function selectEngineMode(mode) {
+            aiSettings.mode = mode;
+            syncSettingsUI();
+        }
+
+        function applyPresetApi(provider) {
+            if (provider === 'deepseek') {
+                document.getElementById('cfg-api-url').value = 'https://api.deepseek.com/chat/completions';
+                document.getElementById('cfg-api-model').value = 'deepseek-chat';
+                showToast('已填入 DeepSeek 官方接口模板');
+            } else if (provider === 'qwen') {
+                document.getElementById('cfg-api-url').value = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
+                document.getElementById('cfg-api-model').value = 'qwen-plus';
+                showToast('已填入通义千问官方接口模板');
+            }
+        }
+
+        function saveAISettings() {
+            var url = document.getElementById('cfg-api-url').value.trim();
+            var model = document.getElementById('cfg-api-model').value.trim();
+            var key = document.getElementById('cfg-api-key').value.trim();
+
+            if (aiSettings.mode === 'cloud' && !key) {
+                showToast('未填写 API Key，已自动切回 0 延迟极速本地引擎');
+                aiSettings.mode = 'local';
+            }
+            aiSettings.apiUrl = url || 'https://api.deepseek.com/chat/completions';
+            aiSettings.model = model || 'deepseek-chat';
+            aiSettings.apiKey = key;
+
+            try {
+                localStorage.setItem(STORAGE_AI_CFG, JSON.stringify(aiSettings));
+            } catch (e) {}
+
+            syncSettingsUI();
+            closeModal('settings-modal');
+            showToast('✓ AI 引擎设置已保存');
+        }
+
+        function switchMainTab(tab) {
+            var tabs = ['record', 'queue', 'diag'];
+            for (var i = 0; i < tabs.length; i++) {
+                var t = tabs[i];
+                var sec = document.getElementById('tab-' + t);
+                var nav = document.getElementById('nav-' + t);
+                var iconSpan = nav.querySelector('span:not(#nav-due-badge)');
+                if (t === tab) {
+                    sec.classList.remove('hidden');
+                    nav.classList.remove('text-muted', 'font-medium');
+                    nav.classList.add('text-sageDark', 'font-bold');
+                    if (iconSpan) iconSpan.classList.add('bg-sageLight');
+                } else {
+                    sec.classList.add('hidden');
+                    nav.classList.remove('text-sageDark', 'font-bold');
+                    nav.classList.add('text-muted', 'font-medium');
+                    if (iconSpan) iconSpan.classList.remove('bg-sageLight');
+                }
+            }
+            document.getElementById('main-scroll').scrollTop = 0;
+            refreshAll();
+        }
+
+        function refreshAll() {
+            updateQuotaBanner();
+            renderTodaySubjectRecords();
+            renderBlindQueue();
+            renderDiagnosticsTab();
+        }
+
+        // ==================== 3. TAB 1: 学科切换与拍照压缩 ====================
+        function selectSubject(sub) {
+            currentSubject = sub;
+            var activeStyles = {
+                math: 'bg-slateLight text-slateDark font-bold',
+                eng: 'bg-sageLight text-sageDark font-bold',
+                pol: 'bg-crimsonLight text-crimson font-bold',
+                pro: 'bg-plumLight text-plum font-bold'
+            };
+            var subs = ['math', 'eng', 'pol', 'pro'];
+            for (var i = 0; i < subs.length; i++) {
+                var s = subs[i];
+                var btn = document.getElementById('sub-btn-' + s);
+                btn.className = 'py-2 px-1 rounded-xl text-center transition ' + (s === sub ? activeStyles[s] : 'text-muted hover:bg-paper');
+            }
+            var proBar = document.getElementById('pro-mode-bar');
+            if (sub === 'pro') {
+                proBar.classList.remove('hidden');
+            } else {
+                proBar.classList.add('hidden');
+            }
+            hideEl('ai-proofread-box');
+            renderSubjectFields();
+            updateQuotaBanner();
+            renderTodaySubjectRecords();
+        }
+
+        function selectProMode(mode) {
+            currentProMode = mode;
+            var calcBtn = document.getElementById('pro-mode-calc');
+            var essayBtn = document.getElementById('pro-mode-essay');
+            var hint = document.getElementById('sub-pro-cycle-hint');
+            if (mode === 'calc') {
+                calcBtn.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-plum text-white transition';
+                essayBtn.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-semibold text-muted transition';
+                hint.textContent = '1-3-7 天';
+            } else {
+                essayBtn.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-semibold bg-plum text-white transition';
+                calcBtn.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-semibold text-muted transition';
+                hint.textContent = '2-5-10 天';
+            }
+            hideEl('ai-proofread-box');
+            renderSubjectFields();
+        }
+
+        function getCurrentFieldsList() {
+            var cfg = SUBJECT_CONFIG[currentSubject];
+            if (currentSubject === 'pro') {
+                return currentProMode === 'calc' ? cfg.calcFields : cfg.essayFields;
+            }
+            return cfg.fields;
+        }
+
+        function getCurrentIntervalsList() {
+            if (currentSubject === 'pro') {
+                return currentProMode === 'calc' ? [1, 3, 7] : [2, 5, 10];
+            }
+            return SUBJECT_CONFIG[currentSubject].intervals;
+        }
+
+        function getCurrentStageLabelsList() {
+            if (currentSubject === 'pro' && currentProMode === 'essay') {
+                return ['第 1 轮 · 2日盲测', '第 2 轮 · 5日盲测', '第 3 轮 · 10日盲测'];
+            }
+            return SUBJECT_CONFIG[currentSubject].stageLabels;
+        }
+
+        function renderSubjectFields() {
+            var fields = getCurrentFieldsList();
+            var container = document.getElementById('subject-fields-container');
+            var html = [];
+            for (var i = 0; i < fields.length; i++) {
+                var f = fields[i];
+                html.push(
+                    '<div class="space-y-1.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<label for="field-' + f.id + '" class="text-[12.5px] font-bold text-ink">' + escapeHtml(f.label) + '</label>' +
+                            '<span class="shrink-0 text-[10.5px] px-2 py-0.5 rounded-md bg-paper text-muted font-medium">' + escapeHtml(f.tag) + '</span>' +
+                        '</div>' +
+                        '<textarea id="field-' + f.id + '" rows="2" oninput="autoResize(this)" placeholder="' + escapeHtml(f.placeholder) + '" class="w-full rounded-xl bg-paper/75 border border-line p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:bg-white focus:border-sage"></textarea>' +
+                    '</div>'
+                );
+            }
+            container.innerHTML = html.join('');
+        }
+
+        function fillSubjectExample() {
+            var cfg = SUBJECT_CONFIG[currentSubject];
+            var ex = (currentSubject === 'pro')
+                ? (currentProMode === 'calc' ? cfg.calcExample : cfg.essayExample)
+                : cfg.example;
+            var ids = ['f1', 'f2', 'f3'];
+            for (var i = 0; i < ids.length; i++) {
+                var ta = document.getElementById('field-' + ids[i]);
+                if (ta) {
+                    ta.value = ex[ids[i]];
+                    autoResize(ta);
+                }
+            }
+            showToast('已填入' + cfg.name + '母题范例，点「🔍 AI 校对」体验秒批');
+        }
+
+        function updateQuotaBanner() {
+            var count = 0;
+            for (var i = 0; i < records.length; i++) {
+                if (records[i].date === TODAY_STR && records[i].subject === currentSubject) {
+                    count++;
+                }
+            }
+            var banner = document.getElementById('quota-banner');
+            var badge = document.getElementById('quota-badge');
+            var warn = document.getElementById('quota-soft-warning');
+
+            badge.textContent = '当前科目今日已录 ' + count + ' / 10 条';
+            if (count >= 10) {
+                banner.className = 'rounded-2xl px-3.5 py-2.5 bg-amber-100/80 border border-amber-300 flex items-center justify-between text-[12px]';
+                badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-bold text-[11.5px]';
+                warn.classList.remove('hidden');
+            } else {
+                banner.className = 'rounded-2xl px-3.5 py-2.5 bg-sageLight/80 border border-sage/25 flex items-center justify-between text-[12px]';
+                badge.className = 'px-2.5 py-0.5 rounded-full bg-white text-sageDark font-bold text-[11.5px] shadow-2xs';
+                warn.classList.add('hidden');
+            }
+        }
+
+        function handlePhotoUpload(event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var img = new Image();
+                img.onload = function () {
+                    var maxW = 900;
+                    var w = img.width;
+                    var h = img.height;
+                    if (w > maxW) {
+                        h = Math.round((h * maxW) / w);
+                        w = maxW;
+                    }
+                    var canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    uploadedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+
+                    document.getElementById('photo-preview-img').src = uploadedPhotoBase64;
+                    document.getElementById('photo-empty-hint').classList.add('hidden');
+                    document.getElementById('photo-preview-box').classList.remove('hidden');
+                    showToast('✓ 错题原图已压缩存档');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeUploadedPhoto() {
+            uploadedPhotoBase64 = '';
+            document.getElementById('photo-file-input').value = '';
+            document.getElementById('photo-preview-img').src = '';
+            document.getElementById('photo-preview-box').classList.add('hidden');
+            document.getElementById('photo-empty-hint').classList.remove('hidden');
+        }
+
+        // ==================== 4. 零延迟本地苏格拉底校对引擎 + 可选云端直连 ====================
+        async function runAIProofread() {
+            var f1 = (document.getElementById('field-f1').value || '').trim();
+            var f2 = (document.getElementById('field-f2').value || '').trim();
+            var f3 = (document.getElementById('field-f3').value || '').trim();
+
+            if (!f1 && !f2 && !f3) {
+                showToast('请先自己写出初稿！阅卷官只批改你的思路，不直接代写');
+                document.getElementById('field-f1').focus();
+                return;
+            }
+
+            var t0 = performance.now();
+            var box = document.getElementById('ai-proofread-box');
+            var contentEl = document.getElementById('ai-proofread-content');
+            var headerLabel = document.getElementById('proofread-header-label');
+
+            // 1. 默认或未配置 Key 时：纯本地毫秒级引擎（< 50ms，零网络阻塞）
+            if (aiSettings.mode !== 'cloud' || !aiSettings.apiKey) {
+                var instantRes = runInstantSocraticEngine(currentSubject, currentProMode, f1, f2, f3, Boolean(uploadedPhotoBase64));
+                var elapsed = Math.max(1, Math.round(performance.now() - t0));
+                headerLabel.innerHTML = '<span>🎓 AI 阅卷官 · 极速批改报告</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-sageDark font-semibold">⚡ ' + elapsed + 'ms 秒出</span>';
+                box.classList.remove('hidden');
+                renderProofreadResult(instantRes);
+                return;
+            }
+
+            // 2. 云端直连模式：强制 6 秒 AbortController 超时 + 无缝本地降级
+            var btn = document.getElementById('btn-ai-proofread');
+            var origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="animate-pulse">云端直连中...</span>';
+            box.classList.remove('hidden');
+            contentEl.innerHTML = '<p class="text-slateDark">正在请求云端大模型（最长等待 6 秒，超时自动秒切换本地引擎）...</p>';
+
+            try {
+                var cloudRes = await callOpenAICompatibleProofread(currentSubject, currentProMode, f1, f2, f3);
+                headerLabel.innerHTML = '<span>🎓 AI 阅卷官 · 云端深度批改</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-slateDark font-semibold">🌐 ' + escapeHtml(aiSettings.model) + '</span>';
+                renderProofreadResult(cloudRes);
+            } catch (err) {
+                var fallbackRes = runInstantSocraticEngine(currentSubject, currentProMode, f1, f2, f3, Boolean(uploadedPhotoBase64));
+                headerLabel.innerHTML = '<span>🎓 AI 阅卷官 · 自动切换极速批改</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">⚡ 超时已降级</span>';
+                renderProofreadResult(fallbackRes);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+        }
+
+        function runInstantSocraticEngine(sub, proMode, f1, f2, f3, hasPhoto) {
+            var combined = f1 + ' ' + f2 + ' ' + f3;
+            var vagueRegex = /(下次注意|粗心|不熟练|加强练习|看错|没记住|多刷题|仔细审题|认真计算)/g;
+            var matchedVague = combined.match(vagueRegex);
+
+            var warnings = [];
+            if (matchedVague && matchedVague.length > 0) {
+                var uniqueWords = Array.from(new Set(matchedVague));
+                warnings.push('检测到「' + uniqueWords.join('、') + '」等泛泛而谈决心词——这类空话在考场上零触发力，必须替换为具体的物理/公式条件反射。');
+            }
+            if (f1.length < 8) {
+                warnings.push('第 1 栏（题眼/触发器）过于简略，盲测复习时可能看不出原题设问条件，建议补全关键结构词。');
+            }
+            if (f2.length < 12) {
+                warnings.push('第 2 栏（破题第一动作）步长太大，没有写出“看到特征 X → 立刻动笔写 Y”的第一步公式或定位词。');
+            }
+            if (!f3 || f3.length < 6) {
+                warnings.push('第 3 栏（排雷断点）为空或过短，容易在下次做同类题时掉进同一个计算/逻辑陷阱。');
+            }
+
+            var subjectRules = {
+                math: {
+                    hasFormulaOrArrow: /(=|→|->|导|积分|泰勒|极限|矩阵|秩|特征|级数|概率|分布|假设|替换|换元)/.test(combined),
+                    nudge: '追问引导：① 这道题卡住你的究竟是“变形技巧”还是“前提条件（如可导性/收敛域）”？② 如果 3 天后只看第 1 栏，你能 5 秒内写出第一步恒等式吗？',
+                    ref2: f2 && f2.length >= 12 ? f2 + '（补充：先检验前提条件，再写出核心恒等变形/展开式消元）' : '锁定题干特征结构 → 立即写出对应的核心定理/泰勒展开或换元式，消去中间未知项。',
+                    ref3: f3 && f3.length >= 6 ? f3 : '易错断点：注意定义域/积分上下限同步替换，以及求导链式法则系数与正负号。'
+                },
+                eng: {
+                    hasFormulaOrArrow: /(转折|因果|对比|主干|插入语|僻义|定位|同义|偷换|绝对|yet|however|but|thus)/i.test(combined),
+                    nudge: '追问引导：① 干扰项究竟犯了“无中生有、偷换因果、还是扩大范围”？② 原文定位句里哪一个逻辑连接词直接决定了答案方向？',
+                    ref2: f2 && f2.length >= 12 ? f2 + '（补充：剥离插入语锁定主干动词，严格对照定位句排除脑补项）' : '先删去双破折号/定语从句提取主谓宾，紧扣转折词后的作者态度锁定同义替换。',
+                    ref3: f3 && f3.length >= 6 ? f3 : '易错断点：切忌脱离定位句用常识主观推理，务必核对熟词僻义在句中的词性。'
+                },
+                pol: {
+                    hasFormulaOrArrow: /(时期|根本|直接|前提|核心|关键|矛盾|政策|会议|路线|术语|【)/.test(combined),
+                    nudge: '追问引导：① 阅卷采分点对应的 2–3 个标准政治术语是否已用【】标出？② 干扰项是不是把不同历史时期的政策张冠李戴了？',
+                    ref2: f2 && f2.length >= 12 ? f2 + '（补充：提炼出 2-3 个阅卷采分术语锚点）' : '紧扣材料时间与主体关键词，锁定核心原理骨架与【标准采分术语锚点】。',
+                    ref3: f3 && f3.length >= 6 ? f3 : '易错断点：严格区分“根本原因 vs 直接原因”、“土地革命 vs 抗战时期”等高频混搭陷阱。'
+                },
+                pro: proMode === 'calc' ? {
+                    hasFormulaOrArrow: /(=|→|->|税|折旧|NWC|NPV|IRR|MM|WACC|现金流|现值|期权|利率|汇率)/i.test(combined),
+                    nudge: '追问引导：① 现金流折现口径（含税/无税、名义/实际）是否完全匹配？② 终结期的营运资本(NWC)回收与残值税盾有没有漏项？',
+                    ref2: f2 && f2.length >= 12 ? f2 + '（补充：按初始期→营业期→终结期分步列式，明确税盾因子）' : '拆解三期现金流：初始投资与垫支 NWC → 税后营业现金流(含折旧税盾) → 终结期残值税盾及全额收回 NWC。',
+                    ref3: f3 && f3.length >= 6 ? f3 : '易错断点：切勿漏乘 (1 - Tc) 税盾因子，终结期必须检查垫支营运资本是否全额加回。'
+                } : {
+                    hasFormulaOrArrow: /(传导|机制|渠道|政策|汇率|利率|挤出|选择|风险|通胀|货币|【)/.test(combined),
+                    nudge: '追问引导：① 因果传导链条（A → B → C → 最终变量）中间有没有跳步？② 金融专业术语（如逆向选择、挤出效应）是否精准嵌入？',
+                    ref2: f2 && f2.length >= 12 ? f2 + '（补充：用“因果箭头链 + 3个专业术语”串联逻辑）' : '按“政策冲击 → 中间变量传导 → 专业术语机制（如【逆向选择/挤出效应】） → 最终宏观结果”构建一级骨架。',
+                    ref3: f3 && f3.length >= 6 ? f3 : '易错断点：注意区分不同前提假设下的相反结论（如固定汇率 vs 浮动汇率下的政策效力）。'
+                }
+            };
+
+            var rule = subjectRules[sub] || subjectRules.math;
+            if (!rule.hasFormulaOrArrow) {
+                warnings.push('缺少该学科的硬核符号/逻辑锚点（如公式变形、逻辑连接词或专业术语），目前偏口语化描述。');
+            }
+
+            var critiqueText = warnings.length > 0
+                ? warnings.join(' ')
+                : '颗粒度过关！未发现“下次注意/粗心”等空洞决心词，且已包含明确的学科结构与排雷动作。' + (hasPhoto ? '（已关联错题原图，盲测时可直接对照原图检验）' : '');
+
+            return {
+                critique: critiqueText,
+                nudge: rule.nudge,
+                refinedF2: rule.ref2,
+                refinedF3: rule.ref3
+            };
+        }
+
+        async function callOpenAICompatibleProofread(sub, proMode, f1, f2, f3) {
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 6000);
+
+            var cfg = SUBJECT_CONFIG[sub];
+            var sysPrompt = '你是考研严厉阅卷官，坚持苏格拉底式批改。检查考生自己写的错题总结，严厉揪出“下次注意/粗心”等空话及公式逻辑漏洞。返回纯 JSON：{"critique":"扣分点与泛泛而谈预警","nudge":"追问引导","refinedF2":"参考修正破题动作","refinedF3":"参考修正排雷断点"}';
+            var userMsg = '学科：' + cfg.name + (sub === 'pro' ? '(' + proMode + ')' : '') + '\n1.题眼：' + f1 + '\n2.破题动作：' + f2 + '\n3.易错断点：' + f3;
+
+            try {
+                var res = await fetch(aiSettings.apiUrl, {
+                    method: 'POST',
+                    signal: controller.signal,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + aiSettings.apiKey
+                    },
+                    body: JSON.stringify({
+                        model: aiSettings.model || 'deepseek-chat',
+                        messages: [
+                            { role: 'system', content: sysPrompt },
+                            { role: 'user', content: userMsg }
+                        ],
+                        temperature: 0.3
+                    })
+                });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var data = await res.json();
+                var text = data.choices[0].message.content.replace(/```json|```/g, '').trim();
+                return JSON.parse(text);
+            } catch (e) {
+                clearTimeout(timer);
+                throw e;
+            }
+        }
+
+        function renderProofreadResult(res) {
+            var box = document.getElementById('ai-proofread-box');
+            box.dataset.refinedF2 = res.refinedF2 || '';
+            box.dataset.refinedF3 = res.refinedF3 || '';
+
+            var contentEl = document.getElementById('ai-proofread-content');
+            contentEl.innerHTML =
+                '<div class="rounded-xl bg-white p-2.5 border border-crimson/20 space-y-1">' +
+                    '<div class="text-[11px] font-bold text-crimson">❌ 扣分点 / 泛泛而谈预警：</div>' +
+                    '<p class="text-[12px] text-ink">' + escapeHtml(res.critique) + '</p>' +
+                '</div>' +
+                '<div class="rounded-xl bg-white p-2.5 border border-slateBlue/25 space-y-1">' +
+                    '<div class="text-[11px] font-bold text-slateDark">💡 追问引导（逼自己再深挖一层）：</div>' +
+                    '<p class="text-[12px] text-ink">' + escapeHtml(res.nudge) + '</p>' +
+                '</div>' +
+                '<details class="rounded-xl bg-white/95 border border-line p-2.5">' +
+                    '<summary class="cursor-pointer text-[11.5px] font-bold text-sageDark select-none">参考修正范式（建议自己改写后再点采纳）</summary>' +
+                    '<div class="mt-2 pt-2 border-t border-line/70 space-y-1.5 text-[12px]">' +
+                        '<p><strong>破题动作参考：</strong>' + escapeHtml(res.refinedF2) + '</p>' +
+                        '<p><strong>排雷断点参考：</strong>' + escapeHtml(res.refinedF3) + '</p>' +
+                        '<div class="pt-1 flex justify-end">' +
+                            '<button type="button" onclick="adoptProofreadRefinement()" class="px-3 py-1 rounded-lg bg-sageDark text-white text-[11px] font-semibold active:scale-95 transition">✓ 采纳参考修改</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</details>';
+        }
+
+        function adoptProofreadRefinement() {
+            var box = document.getElementById('ai-proofread-box');
+            var ta2 = document.getElementById('field-f2');
+            var ta3 = document.getElementById('field-f3');
+            if (ta2 && box.dataset.refinedF2) {
+                ta2.value = box.dataset.refinedF2;
+                autoResize(ta2);
+            }
+            if (ta3 && box.dataset.refinedF3) {
+                ta3.value = box.dataset.refinedF3;
+                autoResize(ta3);
+            }
+            showToast('✓ 已采纳参考修改，可再用自己的话微调');
+        }
+
+        function saveExperimentRecord() {
+            var f1 = (document.getElementById('field-f1').value || '').trim();
+            var f2 = (document.getElementById('field-f2').value || '').trim();
+            var f3 = (document.getElementById('field-f3').value || '').trim();
+
+            if (!f1 || !f2) {
+                showToast('请至少填写第 1 栏（题眼）和第 2 栏（破题动作）');
+                return;
+            }
+
+            var intervals = getCurrentIntervalsList();
+            var stageLabels = getCurrentStageLabelsList();
+            var nextDate = shiftDateStr(TODAY_STR, intervals[0]);
+
+            var item = {
+                id: 'exp-' + Date.now(),
+                isSeed: false,
+                date: TODAY_STR,
+                subject: currentSubject,
+                subMode: currentSubject === 'pro' ? currentProMode : '',
+                photo: uploadedPhotoBase64,
+                f1: f1,
+                f2: f2,
+                f3: f3 || '（暂无额外排雷备注）',
+                intervals: intervals,
+                stageLabels: stageLabels,
+                stage: 1,
+                nextReviewDate: nextDate,
+                stuckCount: 0
+            };
+
+            records.unshift(item);
+            saveRecords();
+
+            document.getElementById('field-f1').value = '';
+            document.getElementById('field-f2').value = '';
+            document.getElementById('field-f3').value = '';
+            autoResize(document.getElementById('field-f1'));
+            autoResize(document.getElementById('field-f2'));
+            autoResize(document.getElementById('field-f3'));
+            removeUploadedPhoto();
+            hideEl('ai-proofread-box');
+
+            refreshAll();
+            showToast('✓ 已加入防遗忘队列！将于 ' + nextDate.slice(5) + ' 第 1 轮盲测');
+        }
+
+        function renderTodaySubjectRecords() {
+            var container = document.getElementById('today-subject-records');
+            var items = [];
+            for (var i = 0; i < records.length; i++) {
+                if (records[i].date === TODAY_STR && records[i].subject === currentSubject) {
+                    items.push(records[i]);
+                }
+            }
+            document.getElementById('today-sub-count').textContent = items.length + ' 条';
+
+            if (items.length === 0) {
+                container.innerHTML =
+                    '<div class="bg-card rounded-2xl p-5 border border-dashed border-line text-center text-[12px] text-muted">' +
+                        '今日该科目暂无归档记录 · 只录思维断层题与高频母题' +
+                    '</div>';
+                return;
+            }
+
+            var html = [];
+            for (var j = 0; j < items.length; j++) {
+                html.push(buildRecordSummaryCard(items[j], true));
+            }
+            container.innerHTML = html.join('');
+        }
+
+        // ==================== 5. TAB 2: 防遗忘盲测队列 ====================
+        function setQueueScope(scope) {
+            queueScope = scope;
+            var dueBtn = document.getElementById('qscope-due');
+            var allBtn = document.getElementById('qscope-all');
+            if (scope === 'due') {
+                dueBtn.className = 'py-1.5 rounded-lg bg-white text-ink font-bold text-[12px] shadow-2xs transition';
+                allBtn.className = 'py-1.5 rounded-lg text-muted font-semibold text-[12px] transition';
+            } else {
+                allBtn.className = 'py-1.5 rounded-lg bg-white text-ink font-bold text-[12px] shadow-2xs transition';
+                dueBtn.className = 'py-1.5 rounded-lg text-muted font-semibold text-[12px] transition';
+            }
+            renderBlindQueue();
+        }
+
+        function setQueueSubject(sub) {
+            queueSubject = sub;
+            var subs = ['all', 'math', 'eng', 'pol', 'pro'];
+            for (var i = 0; i < subs.length; i++) {
+                var s = subs[i];
+                var btn = document.getElementById('qsub-' + s);
+                if (s === sub) {
+                    btn.className = 'shrink-0 px-2.5 py-1 rounded-full bg-ink text-white text-[11.5px] font-semibold';
+                } else {
+                    btn.className = 'shrink-0 px-2.5 py-1 rounded-full bg-paper text-muted text-[11.5px] font-semibold';
+                }
+            }
+            renderBlindQueue();
+        }
+
+        function renderBlindQueue() {
+            var totalDueCount = 0;
+            var hasSeedInRecords = false;
+            var visibleList = [];
+
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.isSeed) hasSeedInRecords = true;
+                if (r.stage > 3) continue;
+                var isDue = r.nextReviewDate <= TODAY_STR;
+                if (isDue) totalDueCount++;
+
+                if (queueScope === 'due' && !isDue) continue;
+                if (queueSubject !== 'all' && r.subject !== queueSubject) continue;
+                visibleList.push(r);
+            }
+
+            var queueClearBtn = document.getElementById('btn-queue-clear-seeds');
+            if (queueClearBtn) {
+                if (hasSeedInRecords) queueClearBtn.classList.remove('hidden');
+                else queueClearBtn.classList.add('hidden');
+            }
+
+            document.getElementById('queue-due-pill').textContent = '今日待盲测 ' + totalDueCount + ' 题';
+            var navBadge = document.getElementById('nav-due-badge');
+            if (totalDueCount > 0) {
+                navBadge.classList.remove('hidden');
+                navBadge.textContent = totalDueCount;
+            } else {
+                navBadge.classList.add('hidden');
+            }
+
+            var container = document.getElementById('blind-queue-container');
+            if (visibleList.length === 0) {
+                container.innerHTML =
+                    '<div class="bg-card rounded-2xl p-6 border border-dashed border-line text-center space-y-1.5">' +
+                        '<div class="text-[14px] font-bold text-ink">🎉 当前筛选下暂无待盲测题目</div>' +
+                        '<p class="text-[12px] text-muted">提取任务已清零，可以专心推进新真题了</p>' +
+                    '</div>';
+                return;
+            }
+
+            visibleList.sort(function (a, b) {
+                return a.nextReviewDate.localeCompare(b.nextReviewDate);
+            });
+
+            var html = [];
+            for (var j = 0; j < visibleList.length; j++) {
+                var item = visibleList[j];
+                var cfg = SUBJECT_CONFIG[item.subject];
+                var labels = item.stageLabels || cfg.stageLabels;
+                var stageText = labels[item.stage - 1] || ('第 ' + item.stage + ' 轮盲测');
+                var isDueNow = item.nextReviewDate <= TODAY_STR;
+                var dueTag = isDueNow
+                    ? '<span class="text-[10.5px] px-2 py-0.5 rounded-md bg-terracottaLight text-terracotta font-bold">今日到期</span>'
+                    : '<span class="text-[10.5px] px-2 py-0.5 rounded-md bg-paper text-muted font-medium">' + item.nextReviewDate.slice(5) + ' 到期</span>';
+                var stuckVal = item.stuckCount || 0;
+                var resetTag = stuckVal > 0
+                    ? '<span class="text-[10.5px] px-2 py-0.5 rounded-md bg-crimsonLight text-crimson font-bold">卡壳 ' + stuckVal + ' 次</span>'
+                    : '';
+
+                var photoHtml = '';
+                if (item.photo) {
+                    photoHtml =
+                        '<div class="rounded-xl overflow-hidden border border-line bg-white">' +
+                            '<img src="' + item.photo + '" alt="盲测原题图" onclick="openImageZoom(this.src)" class="w-full max-h-52 object-contain cursor-zoom-in">' +
+                            '<div class="px-2.5 py-1 bg-paper text-[10px] text-muted text-right">点击原题图放大查看</div>' +
+                        '</div>';
+                }
+
+                html.push(
+                    '<div class="bg-card rounded-2xl p-4 border ' + (isDueNow ? 'border-sage/50 shadow-2xs' : 'border-line') + ' space-y-3">' +
+                        '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                            '<div class="flex items-center gap-1.5 flex-wrap">' +
+                                '<span class="text-[11px] px-2 py-0.5 rounded-md font-bold ' + cfg.badgeClass + '">' + cfg.name + '</span>' +
+                                '<span class="text-[11px] px-2 py-0.5 rounded-md bg-paper text-ink font-semibold">' + escapeHtml(stageText) + '</span>' +
+                                resetTag +
+                            '</div>' +
+                            '<div class="flex items-center gap-1.5 shrink-0">' +
+                                dueTag +
+                                '<button type="button" onclick="promptDeleteRecord(\'' + item.id + '\')" class="px-2 py-0.5 rounded-md bg-crimsonLight/85 text-crimson hover:bg-crimsonLight border border-crimson/20 text-[10.5px] font-semibold active:scale-95 transition" title="删除此条记录">🗑️ 删除</button>' +
+                            '</div>' +
+                        '</div>' +
+                        photoHtml +
+                        '<div class="text-[13.5px] font-bold text-ink leading-snug">' + escapeHtml(item.f1) + '</div>' +
+                        '<div id="blind-mask-' + item.id + '" class="rounded-xl border border-dashed border-slateBlue/40 bg-slateLight/45 p-4 text-center space-y-2">' +
+                            '<p class="text-[11.5px] text-slateDark">先在草稿纸上独立白纸推演破题动作与陷阱</p>' +
+                            '<button type="button" onclick="revealBlindCard(\'' + item.id + '\')" class="px-4 py-2 rounded-xl bg-ink text-white text-[12px] font-bold shadow-2xs active:scale-95 transition">' +
+                                '👁️ 白纸推演完，点击揭晓核对' +
+                            '</button>' +
+                        '</div>' +
+                        '<div id="blind-ans-' + item.id + '" class="hidden space-y-2.5 panel-enter">' +
+                            '<div class="rounded-xl bg-sageLight/65 border border-sage/25 p-3 text-[12.5px] text-ink">' +
+                                '<div class="text-[10.5px] font-bold text-sageDark mb-0.5">破题动作 / 核心骨架：</div>' +
+                                '<p class="whitespace-pre-line">' + escapeHtml(item.f2) + '</p>' +
+                            '</div>' +
+                            '<div class="rounded-xl bg-terracottaLight/65 border border-terracotta/25 p-3 text-[12.5px] text-ink">' +
+                                '<div class="text-[10.5px] font-bold text-terracotta mb-0.5">排雷断点 / 陷阱辨析：</div>' +
+                                '<p class="whitespace-pre-line">' + escapeHtml(item.f3) + '</p>' +
+                            '</div>' +
+                            '<div class="grid grid-cols-2 gap-2 pt-0.5">' +
+                                '<button type="button" onclick="judgeBlindCard(\'' + item.id + '\', false)" class="py-2.5 px-2 rounded-xl bg-crimsonLight text-crimson border border-crimson/25 text-[12px] font-bold active:scale-95 transition">' +
+                                    '✕ 卡壳了 (重置周期)' +
+                                '</button>' +
+                                '<button type="button" onclick="judgeBlindCard(\'' + item.id + '\', true)" class="py-2.5 px-2 rounded-xl bg-sageDark text-white text-[12px] font-bold active:scale-95 transition">' +
+                                    '✓ 一顺到底 (升级)' +
+                                '</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+            container.innerHTML = html.join('');
+        }
+
+        function revealBlindCard(id) {
+            hideEl('blind-mask-' + id);
+            var ans = document.getElementById('blind-ans-' + id);
+            if (ans) ans.classList.remove('hidden');
+        }
+
+        function judgeBlindCard(id, passed) {
+            for (var i = 0; i < records.length; i++) {
+                if (records[i].id === id) {
+                    var r = records[i];
+                    if (passed) {
+                        r.stage += 1;
+                        if (r.stage > 3) {
+                            showToast('🎉 连续 3 轮全对！该母题已正式毕业纳入掌控库');
+                        } else {
+                            var nextGap = r.intervals[r.stage - 1] || 3;
+                            r.nextReviewDate = shiftDateStr(TODAY_STR, nextGap);
+                            showToast('✓ 过关升级！将于 ' + nextGap + ' 天后进入第 ' + r.stage + ' 轮盲测');
+                        }
+                    } else {
+                        r.stuckCount = (r.stuckCount || 0) + 1;
+                        r.stage = 1;
+                        r.nextReviewDate = shiftDateStr(TODAY_STR, r.intervals[0] || 1);
+                        showToast('已标记为顽固项，周期重置回第 1 轮，明日继续盲推');
+                    }
+                    break;
+                }
+            }
+            saveRecords();
+            refreshAll();
+        }
+
+        // ==================== 6. TAB 3: 诊断、周/月排雷单与导出 ====================
+        function setDiagPeriod(period) {
+            diagPeriod = period;
+            var wBtn = document.getElementById('period-btn-week');
+            var mBtn = document.getElementById('period-btn-month');
+            if (period === 'week') {
+                wBtn.className = 'py-1.5 rounded-lg bg-white text-ink font-bold text-[12px] shadow-2xs transition';
+                mBtn.className = 'py-1.5 rounded-lg text-muted font-semibold text-[12px] transition';
+            } else {
+                mBtn.className = 'py-1.5 rounded-lg bg-white text-ink font-bold text-[12px] shadow-2xs transition';
+                wBtn.className = 'py-1.5 rounded-lg text-muted font-semibold text-[12px] transition';
+            }
+            renderDiagnosticsTab();
+        }
+
+        function renderDiagnosticsTab() {
+            var total = records.length;
+            var cleanCount = 0;
+            var graduatedCount = 0;
+            var hasSeed = false;
+
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if ((r.stuckCount || 0) === 0) cleanCount++;
+                if (r.stage > 3) graduatedCount++;
+                if (r.isSeed) hasSeed = true;
+            }
+
+            var absorbRate = total > 0 ? Math.round((cleanCount / total) * 100) : 0;
+            document.getElementById('metric-total').textContent = total;
+            document.getElementById('metric-absorb').textContent = absorbRate + '%';
+            document.getElementById('metric-graduated').textContent = graduatedCount;
+
+            var clearSeedBtn = document.getElementById('btn-clear-seeds');
+            if (hasSeed) clearSeedBtn.classList.remove('hidden');
+            else clearSeedBtn.classList.add('hidden');
+
+            var subs = ['math', 'eng', 'pol', 'pro'];
+            var barsHtml = [];
+            for (var sIdx = 0; sIdx < subs.length; sIdx++) {
+                var sKey = subs[sIdx];
+                var cfg = SUBJECT_CONFIG[sKey];
+                var sTotal = 0;
+                var sGrad = 0;
+                for (var j = 0; j < records.length; j++) {
+                    if (records[j].subject === sKey) {
+                        sTotal++;
+                        if (records[j].stage > 3) sGrad++;
+                    }
+                }
+                var pct = sTotal > 0 ? Math.round((sGrad / sTotal) * 100) : 0;
+                barsHtml.push(
+                    '<div class="space-y-1">' +
+                        '<div class="flex items-center justify-between text-[12px]">' +
+                            '<span class="font-semibold text-ink">' + cfg.name + '</span>' +
+                            '<span class="text-muted">共 ' + sTotal + ' 题 · 已毕业 ' + sGrad + ' 题 (' + pct + '%)</span>' +
+                        '</div>' +
+                        '<div class="w-full h-2 rounded-full bg-paper overflow-hidden">' +
+                            '<div class="h-full rounded-full ' + cfg.barColor + ' transition-all" style="width: ' + (sTotal > 0 ? Math.max(pct, 8) : 0) + '%"></div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+            document.getElementById('subject-bars-container').innerHTML = barsHtml.join('');
+
+            var daysLimit = diagPeriod === 'week' ? 7 : 30;
+            var cutoffDate = shiftDateStr(TODAY_STR, -daysLimit);
+            var periodRecords = [];
+            for (var k = 0; k < records.length; k++) {
+                if (records[k].date >= cutoffDate) {
+                    periodRecords.push(records[k]);
+                }
+            }
+
+            periodRecords.sort(function (a, b) {
+                var diff = (b.stuckCount || 0) - (a.stuckCount || 0);
+                if (diff !== 0) return diff;
+                return b.date.localeCompare(a.date);
+            });
+
+            var topItems = diagPeriod === 'week' ? periodRecords.slice(0, 6) : periodRecords;
+            var stubbornEl = document.getElementById('stubborn-list-container');
+
+            if (topItems.length === 0) {
+                stubbornEl.innerHTML = '<div class="rounded-xl bg-paper p-4 text-center text-[12px] text-muted">该周期内暂无实验记录</div>';
+            } else {
+                var cardsHtml = [];
+                for (var m = 0; m < topItems.length; m++) {
+                    cardsHtml.push(buildRecordSummaryCard(topItems[m], true));
+                }
+                stubbornEl.innerHTML = cardsHtml.join('');
+            }
+
+            var stratBox = document.getElementById('period-strategy-box');
+            var stratText = document.getElementById('period-strategy-text');
+            if (savedStrategies[diagPeriod]) {
+                stratBox.classList.remove('hidden');
+                stratText.textContent = savedStrategies[diagPeriod];
+            } else {
+                stratBox.classList.add('hidden');
+            }
+        }
+
+        function buildRecordSummaryCard(item, showDelete) {
+            var cfg = SUBJECT_CONFIG[item.subject];
+            var stuckVal = item.stuckCount || 0;
+            var resetTag = stuckVal > 0
+                ? '<span class="text-[10.5px] px-2 py-0.5 rounded-md bg-crimsonLight text-crimson font-bold">顽固卡壳 ' + stuckVal + ' 次</span>'
+                : '';
+            var stageTag = item.stage > 3
+                ? '<span class="text-[10.5px] px-2 py-0.5 rounded-md bg-sageLight text-sageDark font-bold">已毕业 ✓</span>'
+                : '<span class="text-[10.5px] px-2 py-0.5 rounded-md bg-paper text-muted">第 ' + item.stage + '/3 轮</span>';
+            var delBtn = showDelete
+                ? '<button type="button" onclick="promptDeleteRecord(\'' + item.id + '\')" class="shrink-0 px-2 py-0.5 rounded-md bg-crimsonLight/85 text-crimson hover:bg-crimsonLight border border-crimson/20 text-[10.5px] font-semibold active:scale-95 transition">🗑️ 删除</button>'
+                : '';
+
+            var photoBadge = item.photo
+                ? '<button type="button" onclick="openImageZoom(\'' + item.photo + '\')" class="text-[10.5px] px-2 py-0.5 rounded-md bg-slateLight text-slateDark font-semibold">📷 查看原图</button>'
+                : '';
+
+            return (
+                '<div class="rounded-xl bg-paper/75 border border-line p-3 space-y-1.5">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                        '<div class="flex items-center gap-1.5 flex-wrap">' +
+                            '<span class="text-[10.5px] px-2 py-0.5 rounded-md font-bold ' + cfg.badgeClass + '">' + cfg.name + '</span>' +
+                            stageTag +
+                            resetTag +
+                            photoBadge +
+                        '</div>' +
+                        delBtn +
+                    '</div>' +
+                    '<div class="text-[13px] font-bold text-ink">' + escapeHtml(item.f1) + '</div>' +
+                    '<div class="text-[12px] text-ink/85"><strong class="text-sageDark">动作：</strong>' + escapeHtml(item.f2) + '</div>' +
+                    '<div class="text-[11.5px] text-terracotta"><strong>排雷：</strong>' + escapeHtml(item.f3) + '</div>' +
+                '</div>'
+            );
+        }
+
+        // 秒级生成本周时间倾斜建议（0网络阻塞）
+        function generatePeriodStrategy() {
+            if (records.length === 0) {
+                showToast('请先录入几条实验记录再生成时间倾斜建议');
+                return;
+            }
+
+            var subCounts = { math: 0, eng: 0, pol: 0, pro: 0 };
+            var stuckCounts = { math: 0, eng: 0, pol: 0, pro: 0 };
+            var topWeakRecord = null;
+
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                subCounts[r.subject] = (subCounts[r.subject] || 0) + 1;
+                stuckCounts[r.subject] = (stuckCounts[r.subject] || 0) + (r.stuckCount || 0);
+                if (!topWeakRecord || (r.stuckCount || 0) > (topWeakRecord.stuckCount || 0)) {
+                    topWeakRecord = r;
+                }
+            }
+
+            var worstSub = 'math';
+            var maxScore = -1;
+            var keys = ['math', 'pro', 'eng', 'pol'];
+            for (var j = 0; j < keys.length; j++) {
+                var k = keys[j];
+                var score = stuckCounts[k] * 3 + subCounts[k];
+                if (score > maxScore) {
+                    maxScore = score;
+                    worstSub = k;
+                }
+            }
+
+            var worstCfg = SUBJECT_CONFIG[worstSub];
+            var focusSpot = topWeakRecord ? ('「' + topWeakRecord.f1.slice(0, 22) + '...」') : '高频计算与推理母题';
+
+            var advice =
+                '1. 黄金时间倾斜：当前重灾区为【' + worstCfg.name + '】（累计卡壳 ' + stuckCounts[worstSub] + ' 次），下周上午脑力峰值时段优先倾斜 60% 时间给该科真题突破。\n' +
+                '2. 头号排雷靶点：重点攻克 ' + focusSpot + '，每天早起先用 15 分钟白纸盲推，卡壳超 30 秒立即重置周期。\n' +
+                '3. 防假勤奋底线：单科每日严格控制在 10 条以内，粗心错题不入库，只沉淀可复用的条件反射动作。';
+
+            savedStrategies[diagPeriod] = advice;
+            try { localStorage.setItem(STORAGE_STRATEGY, JSON.stringify(savedStrategies)); } catch (err) {}
+            renderDiagnosticsTab();
+            showToast('⚡ 已秒级生成下周时间倾斜建议');
+        }
+
+        function promptResetDiagStrategy() {
+            if (!savedStrategies[diagPeriod]) {
+                showToast('当前尚未生成时间倾斜建议');
+                return;
+            }
+            openConfirmModal(
+                '清空当前阶段建议？',
+                '将清空已生成的时间分配建议文本（不会删除你的错题实验记录）。',
+                function () {
+                    delete savedStrategies[diagPeriod];
+                    try { localStorage.setItem(STORAGE_STRATEGY, JSON.stringify(savedStrategies)); } catch (e) {}
+                    renderDiagnosticsTab();
+                    showToast('🗑️ 已清空当前阶段建议');
+                }
+            );
+        }
+
+        // ==================== 7. 删除、清空示例与导出 ====================
+        function promptDeleteRecord(id) {
+            openConfirmModal(
+                '确认删除这条实验记录？',
+                '删除后将同步从盲测队列和周/月排雷单中移除。',
+                function () {
+                    records = records.filter(function (r) { return r.id !== id; });
+                    saveRecords();
+                    refreshAll();
+                    showToast('🗑️ 已删除该实验记录');
+                }
+            );
+        }
+
+        function promptClearSampleRecords() {
+            openConfirmModal(
+                '一键清空所有示例数据？',
+                '将移除系统预置的 3 条示例题目（你自己录入的所有真实记录会完整保留），刷新页面也不会再恢复。',
+                function () {
+                    records = records.filter(function (r) { return !r.isSeed; });
+                    saveRecords();
+                    try { localStorage.setItem(STORAGE_SAMPLES_CLEARED, 'true'); } catch (e) {}
+                    refreshAll();
+                    showToast('🧹 示例数据已清空');
+                }
+            );
+        }
+
+        function buildExportMarkdownString() {
+            var sorted = records.slice().sort(function (a, b) {
+                return (b.stuckCount || 0) - (a.stuckCount || 0);
+            });
+            var lines = ['# 研途实验站 · 考研四科考前排雷口袋本\n'];
+            for (var i = 0; i < sorted.length; i++) {
+                var r = sorted[i];
+                var cfg = SUBJECT_CONFIG[r.subject];
+                var flag = (r.stuckCount || 0) > 0 ? ' [⚠️ 顽固卡壳 ' + r.stuckCount + ' 次]' : '';
+                lines.push('### ' + cfg.name + '｜' + r.f1 + flag);
+                lines.push('- **破题动作**：' + r.f2);
+                lines.push('- **排雷断点**：' + r.f3);
+                lines.push('- **状态**：' + (r.stage > 3 ? '已毕业掌控 ✓' : '盲测第 ' + r.stage + '/3 轮') + ' (' + r.date + ')\n');
+            }
+            return lines.join('\n');
+        }
+
+        function openExportModal() {
+            document.getElementById('export-textarea').value = buildExportMarkdownString();
+            openModal('export-modal');
+        }
+
+        function copyExportMarkdown() {
+            var ta = document.getElementById('export-textarea');
+            if (!ta) return;
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✓ 已复制到剪贴板，可直接粘贴到备忘录');
+            } catch (e) {
+                showToast('请长按文本框全选复制');
+            }
+        }
+
+        function downloadExportMarkdown() {
+            var content = buildExportMarkdownString();
+            try {
+                var blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = '研途实验站_考前口袋本_' + TODAY_STR + '.md';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('✓ 已触发 Markdown 文件下载');
+            } catch (e) {
+                copyExportMarkdown();
+            }
+        }
+
+        // ==================== 8. 通用弹窗与工具 ====================
+        function openModal(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            hideEl(id);
+        }
+
+        function hideEl(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function openImageZoom(src) {
+            if (!src) return;
+            document.getElementById('zoom-modal-img').src = src;
+            openModal('zoom-modal');
+        }
+
+        function openConfirmModal(title, desc, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            document.getElementById('confirm-ok-btn').onclick = function () {
+                closeModal('confirm-modal');
+                if (typeof onOk === 'function') onOk();
+            };
+            openModal('confirm-modal');
+        }
+
+        function autoResize(el) {
+            if (!el) return;
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+        }
+
+        function showToast(msg) {
+            var box = document.getElementById('toast-box');
+            box.innerHTML =
+                '<div class="toast-active bg-ink/95 text-white text-[12px] px-4 py-2 rounded-full shadow-lg">' +
+                    escapeHtml(msg) +
+                '</div>';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
